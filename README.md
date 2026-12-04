@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://fiscalbase.io/api-facturacion-electronica-sri-ecuador?utm_source=sealbound&amp;utm_medium=readme&amp;utm_campaign=package-banner"><img src="https://assets.fiscalbase.io/packages/sealbound/banner.svg" alt="sealbound · Fiscalbase" width="100%"></a>
+  <a href="https://github.com/fiscalbase/sealbound#use"><img src="https://assets.fiscalbase.io/packages/sealbound/banner.svg" alt="sealbound · Fiscalbase" width="100%"></a>
 </p>
 
-[Explore the Fiscalbase API](https://fiscalbase.io/api-facturacion-electronica-sri-ecuador?utm_source=sealbound&utm_medium=readme&utm_campaign=package-banner)
+[Read the sealbound API guide](https://github.com/fiscalbase/sealbound#use)
 
 # sealbound
 

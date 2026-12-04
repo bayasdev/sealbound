@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+The README starts with a runnable seal/open example and explains the boundary between the writer and the worker. Package metadata now points to the Fiscalbase repository and library website. The API and sealed format are unchanged.
+
 ## 1.0.4
 
 From another review of the code. The format is the same.

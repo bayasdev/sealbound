@@ -19,15 +19,15 @@
     "x25519",
     "xsalsa20-poly1305"
   ],
-  "homepage": "https://github.com/bayasdev/sealbound#readme",
+  "homepage": "https://github.com/fiscalbase/sealbound#readme",
   "bugs": {
-    "url": "https://github.com/bayasdev/sealbound/issues"
+    "url": "https://github.com/fiscalbase/sealbound/issues"
   },
   "license": "Apache-2.0",
   "author": "Victor Bayas",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bayasdev/sealbound.git"
+    "url": "git+https://github.com/fiscalbase/sealbound.git"
   },
   "files": [
     "dist",

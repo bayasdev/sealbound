@@ -32,6 +32,6 @@ Things worth knowing before using it:
 
 ## Docs
 
-- [README](https://github.com/bayasdev/sealbound/blob/main/README.md): the full API, the format, key rotation, and what it protects against
-- [CHANGELOG](https://github.com/bayasdev/sealbound/blob/main/CHANGELOG.md): what changed in each version
+- [README](https://github.com/fiscalbase/sealbound/blob/main/README.md): the full API, the format, key rotation, and what it protects against
+- [CHANGELOG](https://github.com/fiscalbase/sealbound/blob/main/CHANGELOG.md): what changed in each version
 - [Type declarations](https://unpkg.com/sealbound/dist/index.d.ts): every export with its documentation comment

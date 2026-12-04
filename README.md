@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/fiscalbase/sealbound#use"><img src="https://assets.fiscalbase.io/packages/sealbound/banner.svg" alt="sealbound · Fiscalbase" width="100%"></a>
+  <a href="https://fiscalbase.io/open-source/sealbound"><img src="https://assets.fiscalbase.io/packages/sealbound/banner.svg" alt="sealbound · Fiscalbase" width="100%"></a>
 </p>
 
 # sealbound

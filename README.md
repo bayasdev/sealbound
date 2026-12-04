@@ -2,51 +2,61 @@
   <a href="https://github.com/fiscalbase/sealbound#use"><img src="https://assets.fiscalbase.io/packages/sealbound/banner.svg" alt="sealbound · Fiscalbase" width="100%"></a>
 </p>
 
-[Read the sealbound API guide](https://github.com/fiscalbase/sealbound#use)
-
 # sealbound
 
-Store secrets in your own database: sealed with a public key, bound to what they belong to, with key rotation.
+Your API can store a secret it can’t read back. Seal the value with a public key, save it in your database, and let a separate worker open it with the secret key and the original record’s context.
 
 [![npm](https://img.shields.io/npm/v/sealbound)](https://www.npmjs.com/package/sealbound) [![Downloads](https://img.shields.io/npm/dm/sealbound)](https://www.npmjs.com/package/sealbound) [![CI](https://github.com/fiscalbase/sealbound/actions/workflows/ci.yml/badge.svg)](https://github.com/fiscalbase/sealbound/actions/workflows/ci.yml) [![License](https://img.shields.io/npm/l/sealbound)](https://github.com/fiscalbase/sealbound/blob/main/LICENSE)
 
-```typescript
-import { createOpener, createSealer } from "sealbound";
+[Seal and open](#use) · [Rotate keys](#rotate-keys) · [Threat model](#what-it-protects-and-what-it-doesnt) · [Wire format](#the-format)
 
-// The web app holds only the public key: it can store a secret, never read one.
-const sealer = createSealer(process.env.SEAL_PUBLIC_KEY);
-const sealed = sealer.seal(new TextEncoder().encode(apiToken), [
-  "user",
-  String(user.id),
-  "api-token",
-]);
-await db.insert(tokens).values({ userId: user.id, ...sealed });
+## Install
 
-// The worker that needs the secret holds the secret key.
-const opener = createOpener({ secretKey: process.env.SEAL_SECRET_KEY });
-const token = opener.open(row, ["user", String(row.userId), "api-token"]);
+```bash
+npm install sealbound
 ```
+
+Or `pnpm add sealbound`, `yarn add sealbound`, `bun add sealbound`.
+
+It is an ES module, and `require("sealbound")` loads it on Node.js 22.12 or later.
+
+## Try the round trip
+
+The example runs in one process. In a deployed app, generate the keys once and give each service only the key it needs.
+
+```javascript
+import { createOpener, createSealer, generateKeys } from "sealbound";
+
+const { publicKey, secretKey } = generateKeys();
+const context = ["user", "42", "api-token"];
+const bytes = new TextEncoder().encode("example token");
+const stored = createSealer(publicKey).seal(bytes, context);
+const opener = createOpener({ secretKey });
+console.log(new TextDecoder().decode(opener.open(stored, context)));
+// example token
+```
+
+Store both fields of `stored` (`ciphertext` and `keyId`). Reconstruct the context from the owner of the record you intend to read. Copying those bytes to a different owner's row must not change whose context you pass to `open`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fiscalbase/sealbound/main/.github/diagrams/who-holds-what-dark.svg">
   <img src="https://raw.githubusercontent.com/fiscalbase/sealbound/main/.github/diagrams/who-holds-what-light.svg" alt="The API holds the public key and seals a secret it can't read back. The database holds sealed values. The worker holds the secret key and opens them." width="100%">
 </picture>
 
-- **Write-only where it should be.** Sealing needs the public key alone. A process that only stores secrets, such as an API that takes uploads, can't read back anything it stored, and neither can whoever breaks into it.
-- **Bound to its owner.** Every value is sealed together with a context that names what it belongs to. Copy a sealed value onto another user's row and it fails to open, instead of opening as that user's.
-- **Key rotation built in.** Each value records the key that sealed it. The opener holds the current key and the retired ones, and `reseal` moves a value onto the current key.
-- **A standard box.** A sealed value is a libsodium sealed box (`crypto_box_seal`: X25519 and XSalsa20-Poly1305), so libsodium in any language can open it. The tests check that both ways.
-- **Runs everywhere.** Node.js, Bun, Deno, browsers and Cloudflare Workers, with no native module and no WebAssembly. The cryptographic primitives are the [noble](https://paulmillr.com/noble/) libraries'.
+## What it protects, and what it doesn't
 
-## Install
+Choose this design when the service that collects a secret should be able to write it without reading it later. Decide separately how you authenticate writers and respond to an opener compromise.
 
-```bash
-pnpm add sealbound
-```
+- **Reading the database isn't enough.** Someone who reads your database, or takes over a process that holds only the public key, learns nothing about the values but their length.
+- **A value can't be moved to another context.** Someone who can write to the database can't make one owner's value open as another's. Two values sealed for the same context can be swapped, so give each its own.
+- **An old value can be put back.** Someone who can write to the database can restore an earlier sealed value for the same context, such as a token you replaced, and it opens. If that matters, put a version or a date in the context.
+- **The public key lets anyone seal.** Whoever has the public key can seal a value of their own for any context, and with write access to the database can replace a stored secret with one they know. Keep the public key on your servers. The context stops a value from being moved; it doesn't prove who stored it.
+- **The secret key opens everything.** Sealed boxes have no forward secrecy: after a leak, rotate, reseal, and treat what was sealed before as exposed.
+- **The context and the key id aren't hidden.** Don't put a secret in a context.
+- **Secrets stay in memory until the engine frees it.** JavaScript has no way to wipe a key or an opened value.
+- **JavaScript isn't constant-time.** The noble libraries aim for constant-time algorithms, but no JavaScript engine guarantees it. An attacker who can make your opener process many values of their choosing and time it precisely is outside what this protects against.
 
-Or `npm install sealbound`, `yarn add sealbound`, `bun add sealbound`.
-
-It is an ES module, and `require("sealbound")` loads it on Node.js 22.12 or later.
+The primitives (X25519, XSalsa20-Poly1305 and BLAKE2b) come from [noble-curves](https://github.com/paulmillr/noble-curves#security), [noble-ciphers](https://github.com/paulmillr/noble-ciphers#security) and [noble-hashes](https://github.com/paulmillr/noble-hashes#security), which have been audited by independent firms; each link lists its audits and what changed since. This library's own code has not been audited: that is how it puts those primitives together into a sealed box, the layout above and the key handling. The sealed box is checked against libsodium in the tests, in both directions.
 
 ## Use
 
@@ -58,7 +68,7 @@ import { generateKeys } from "sealbound";
 const { publicKey, secretKey } = generateKeys();
 ```
 
-Both are base64 strings, ready for environment variables. Give the public key to the servers that store secrets and the secret key only to what must read them. Don't ship the public key to browsers or apps: see [what it protects](#what-it-protects-and-what-it-doesnt).
+Keep the pair across restarts. Both keys are base64 strings suitable for environment variables. Give the public key to the servers that store secrets and the secret key only to what must read them. Don't ship the public key to browsers or apps: see [what it protects](#what-it-protects-and-what-it-doesnt).
 
 ### Seal
 
@@ -70,11 +80,11 @@ const sealed = sealer.seal(bytes, ["user", "42", "api-token"]);
 // { ciphertext: Uint8Array, keyId: "9f2c41d07a3be865" }
 ```
 
-A public key and a secret key look alike, 32 bytes of base64 each, so the library can't tell when one is passed for the other: a sealer made from a secret key seals values nothing opens. Name your variables so that can't happen.
+Both keys encode 32 bytes, so passing the wrong one is not a type error. A sealer built with the secret key produces values that cannot be opened. Name your variables so that can't happen.
 
 Store both fields. `seal` takes a `Uint8Array`; use `new TextEncoder().encode(text)` for a string.
 
-The second argument is the **context**: what the value belongs to. It isn't stored and it isn't secret. You give the same one again to open.
+The second argument binds the bytes to a record. This **context** is not stored with the value and need not be secret. Supply exactly the same context when opening it.
 
 - Give it as a list of parts: the kind of owner, the owner's id and, when one row holds several secrets, which one it is. Parts are kept apart, so `["org", "a:b", "c"]` and `["org", "a", "b:c"]` are two contexts. A single string works too, and is the same as a list of one part.
 - When an owner can have several values of one kind, such as two API tokens, add a part that tells them apart, like the token's own id: `["user", "42", "api-token", tokenId]`. Two values sealed for the same context can be swapped for each other.
@@ -177,7 +187,7 @@ The context's digest is BLAKE2b-256 of the ASCII bytes `sealbound/v1` followed, 
 
 As text, a sealed value is `sb1.<keyId>.<ciphertext in base64url without padding>`. Only that exact text is read back: padding, capitals in the key id, or spare bits set in the last character are refused.
 
-To open one with libsodium in another language:
+To implement a compatible reader with libsodium:
 
 1. `crypto_box_seal_open(ciphertext, publicKey, secretKey)`. A ciphertext is at least 81 bytes.
 2. Refuse what it returns if it is shorter than 33 bytes, or if its first byte isn't `0x01`.
@@ -185,19 +195,6 @@ To open one with libsodium in another language:
 4. The rest is the value.
 
 Values sealed by any 1.x version keep opening in every later version, with one exception: 1.0.0 derived the box key wrongly on big-endian machines, so a value 1.0.0 sealed on one opens only with 1.0.0. Open such values with 1.0.0 and seal them again with a later version. A test opens a value that libsodium sealed, so the format can't drift without notice. A sealed value stored as its two fields carries no version outside the box; if the box itself ever changes, the key id's form will tell the two apart, and the text form will get a new prefix.
-
-## What it protects, and what it doesn't
-
-- **Reading the database isn't enough.** Someone who reads your database, or takes over a process that holds only the public key, learns nothing about the values but their length.
-- **A value can't be moved to another context.** Someone who can write to the database can't make one owner's value open as another's. Two values sealed for the same context can be swapped, so give each its own.
-- **An old value can be put back.** Someone who can write to the database can restore an earlier sealed value for the same context, such as a token you replaced, and it opens. If that matters, put a version or a date in the context.
-- **The public key lets anyone seal.** Whoever has the public key can seal a value of their own for any context, and with write access to the database can replace a stored secret with one they know. Keep the public key on your servers. The context stops a value from being moved; it doesn't prove who stored it.
-- **The secret key opens everything.** Sealed boxes have no forward secrecy: after a leak, rotate, reseal, and treat what was sealed before as exposed.
-- **The context and the key id aren't hidden.** Don't put a secret in a context.
-- **Secrets stay in memory until the engine frees it.** JavaScript has no way to wipe a key or an opened value.
-- **JavaScript isn't constant-time.** The noble libraries aim for constant-time algorithms, but no JavaScript engine guarantees it. An attacker who can make your opener process many values of their choosing and time it precisely is outside what this protects against.
-
-The primitives (X25519, XSalsa20-Poly1305 and BLAKE2b) come from [noble-curves](https://github.com/paulmillr/noble-curves#security), [noble-ciphers](https://github.com/paulmillr/noble-ciphers#security) and [noble-hashes](https://github.com/paulmillr/noble-hashes#security), which have been audited by independent firms; each link lists its audits and what changed since. This library's own code has not been audited: that is how it puts those primitives together into a sealed box, the layout above and the key handling. The sealed box is checked against libsodium in the tests, in both directions.
 
 ## Contributing
 

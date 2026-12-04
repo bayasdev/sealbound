@@ -1,12 +1,14 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/bayasdev/sealbound/main/.github/banner.png" alt="sealbound: secrets sealed to a public key and bound to their owner" width="720">
+  <a href="https://fiscalbase.io/api-facturacion-electronica-sri-ecuador?utm_source=sealbound&amp;utm_medium=readme&amp;utm_campaign=package-banner"><img src="https://assets.fiscalbase.io/packages/sealbound/banner.svg" alt="sealbound · Fiscalbase" width="100%"></a>
 </p>
+
+[Explore the Fiscalbase API](https://fiscalbase.io/api-facturacion-electronica-sri-ecuador?utm_source=sealbound&utm_medium=readme&utm_campaign=package-banner)
 
 # sealbound
 
 Store secrets in your own database: sealed with a public key, bound to what they belong to, with key rotation.
 
-[![npm](https://img.shields.io/npm/v/sealbound)](https://www.npmjs.com/package/sealbound) [![Downloads](https://img.shields.io/npm/dm/sealbound)](https://www.npmjs.com/package/sealbound) [![CI](https://github.com/bayasdev/sealbound/actions/workflows/ci.yml/badge.svg)](https://github.com/bayasdev/sealbound/actions/workflows/ci.yml) [![License](https://img.shields.io/npm/l/sealbound)](https://github.com/bayasdev/sealbound/blob/main/LICENSE)
+[![npm](https://img.shields.io/npm/v/sealbound)](https://www.npmjs.com/package/sealbound) [![Downloads](https://img.shields.io/npm/dm/sealbound)](https://www.npmjs.com/package/sealbound) [![CI](https://github.com/fiscalbase/sealbound/actions/workflows/ci.yml/badge.svg)](https://github.com/fiscalbase/sealbound/actions/workflows/ci.yml) [![License](https://img.shields.io/npm/l/sealbound)](https://github.com/fiscalbase/sealbound/blob/main/LICENSE)
 
 ```typescript
 import { createOpener, createSealer } from "sealbound";
@@ -26,8 +28,8 @@ const token = opener.open(row, ["user", String(row.userId), "api-token"]);
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bayasdev/sealbound/main/.github/diagrams/who-holds-what-dark.svg">
-  <img src="https://raw.githubusercontent.com/bayasdev/sealbound/main/.github/diagrams/who-holds-what-light.svg" alt="The API holds the public key and seals a secret it can't read back. The database holds sealed values. The worker holds the secret key and opens them." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fiscalbase/sealbound/main/.github/diagrams/who-holds-what-dark.svg">
+  <img src="https://raw.githubusercontent.com/fiscalbase/sealbound/main/.github/diagrams/who-holds-what-light.svg" alt="The API holds the public key and seals a secret it can't read back. The database holds sealed values. The worker holds the secret key and opens them." width="100%">
 </picture>
 
 - **Write-only where it should be.** Sealing needs the public key alone. A process that only stores secrets, such as an API that takes uploads, can't read back anything it stored, and neither can whoever breaks into it.
@@ -80,8 +82,8 @@ The second argument is the **context**: what the value belongs to. It isn't stor
 - Contexts are compared byte for byte. `"é"` written as one character and as `e` plus an accent are two contexts, so build them from ids, not from text people type.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bayasdev/sealbound/main/.github/diagrams/bound-to-its-owner-dark.svg">
-  <img src="https://raw.githubusercontent.com/bayasdev/sealbound/main/.github/diagrams/bound-to-its-owner-light.svg" alt="A value sealed for user 42 opens with user 42's context. The same bytes copied onto user 7's row are refused with wrong_context." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fiscalbase/sealbound/main/.github/diagrams/bound-to-its-owner-dark.svg">
+  <img src="https://raw.githubusercontent.com/fiscalbase/sealbound/main/.github/diagrams/bound-to-its-owner-light.svg" alt="A value sealed for user 42 opens with user 42's context. The same bytes copied onto user 7's row are refused with wrong_context." width="100%">
 </picture>
 
 ### Open
@@ -129,8 +131,8 @@ encode(sealed); // "sb1.9f2c41d07a3be865.kX0rV2c8…"
 #### `reseal({ opener, sealer }, sealed, context): Sealed | null`
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bayasdev/sealbound/main/.github/diagrams/key-rotation-dark.svg">
-  <img src="https://raw.githubusercontent.com/bayasdev/sealbound/main/.github/diagrams/key-rotation-light.svg" alt="Step 1: the opener holds the old key and the new one. Step 2: reseal moves each value onto the new key. Step 3: the old key is dropped." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fiscalbase/sealbound/main/.github/diagrams/key-rotation-dark.svg">
+  <img src="https://raw.githubusercontent.com/fiscalbase/sealbound/main/.github/diagrams/key-rotation-light.svg" alt="Step 1: the opener holds the old key and the new one. Step 2: reseal moves each value onto the new key. Step 3: the old key is dropped." width="100%">
 </picture>
 
 1. Make a new key pair. Give the openers the new secret key, with the old one as retired: `createOpener({ secretKey: newSecret, retiredSecretKeys: [oldSecret] })`. Old and new values both open.
@@ -157,8 +159,8 @@ for (const row of await db.select().from(tokens)) {
 ## The format
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bayasdev/sealbound/main/.github/diagrams/inside-a-sealed-value-dark.svg">
-  <img src="https://raw.githubusercontent.com/bayasdev/sealbound/main/.github/diagrams/inside-a-sealed-value-light.svg" alt="The ciphertext is a libsodium sealed box: a one-time public key, a tag, and the encrypted part, which holds a version byte, the hash of the context and the secret." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fiscalbase/sealbound/main/.github/diagrams/inside-a-sealed-value-dark.svg">
+  <img src="https://raw.githubusercontent.com/fiscalbase/sealbound/main/.github/diagrams/inside-a-sealed-value-light.svg" alt="The ciphertext is a libsodium sealed box: a one-time public key, a tag, and the encrypted part, which holds a version byte, the hash of the context and the secret." width="100%">
 </picture>
 
 A sealed value's `ciphertext` is a libsodium sealed box (`crypto_box_seal`) of:
@@ -207,8 +209,8 @@ pnpm test         # tests
 pnpm build        # builds dist/
 ```
 
-Every change reaches `main` through a pull request. The repository's rules are in [AGENTS.md](https://github.com/bayasdev/sealbound/blob/main/AGENTS.md), and [SECURITY.md](https://github.com/bayasdev/sealbound/blob/main/SECURITY.md) says how to report a vulnerability.
+Every change reaches `main` through a pull request. The repository's rules are in [AGENTS.md](https://github.com/fiscalbase/sealbound/blob/main/AGENTS.md), and [SECURITY.md](https://github.com/fiscalbase/sealbound/blob/main/SECURITY.md) says how to report a vulnerability.
 
 ## License
 
-[Apache 2.0](https://github.com/bayasdev/sealbound/blob/main/LICENSE).
+[Apache 2.0](https://github.com/fiscalbase/sealbound/blob/main/LICENSE).

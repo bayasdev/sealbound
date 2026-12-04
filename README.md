@@ -4,6 +4,8 @@
 
 # sealbound
 
+[Package website](https://fiscalbase.io/open-source/sealbound)
+
 Your API can store a secret it can’t read back. Seal the value with a public key, save it in your database, and let a separate worker open it with the secret key and the original record’s context.
 
 [![npm](https://img.shields.io/npm/v/sealbound)](https://www.npmjs.com/package/sealbound) [![Downloads](https://img.shields.io/npm/dm/sealbound)](https://www.npmjs.com/package/sealbound) [![CI](https://github.com/fiscalbase/sealbound/actions/workflows/ci.yml/badge.svg)](https://github.com/fiscalbase/sealbound/actions/workflows/ci.yml) [![License](https://img.shields.io/npm/l/sealbound)](https://github.com/fiscalbase/sealbound/blob/main/LICENSE)
